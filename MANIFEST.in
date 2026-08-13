@@ -1,6 +1,15 @@
 include LICENSE
 include README.md
-recursive-include xplugin_favorite_menu/templates *
-recursive-include xplugin_favorite_menu/templatetags *
-recursive-include xplugin_favorite_menu/static *
+include MANIFEST.in
+
+# What the plugin serves at runtime: three templates, the stylesheet, the two scripts and
+# both compiled catalogues. templatetags/ is deliberately absent -- it is a declared
+# package now (see [tool.setuptools.packages.find] in pyproject.toml), not data.
 recursive-include xplugin_favorite_menu/locale *
+recursive-include xplugin_favorite_menu/static *
+recursive-include xplugin_favorite_menu/templates *
+
+# The suite ships in the sdist so the distribution can be verified from source.
+# It is kept out of the wheel by [tool.setuptools.packages.find] in pyproject.toml.
+include runtests.py
+recursive-include test_favorite_menu *.py

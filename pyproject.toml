@@ -1,0 +1,99 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xadmin-favorite-menu"
+# 1.6.0 rather than a patch on 1.5.0: v1.5.0 is a tag in the history this fork
+# carries, so the next release has to sit above it.
+version = "1.6.0"
+description = "Pin xadmin changelists as favourites and reach them from the admin navbar."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["django", "xadmin", "admin", "menu", "favorites", "bookmarks"]
+authors = [
+    { name = "Alessandro Hecht", email = "alessandrohc@gmail.com" },
+]
+maintainers = [
+    { name = "Alessandro Hecht", email = "alessandrohc@gmail.com" },
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "Framework :: Django :: 4.2",
+    "Framework :: Django :: 5.0",
+    "Framework :: Django :: 5.1",
+    "Framework :: Django :: 5.2",
+    "Intended Audience :: Developers",
+    # No "License ::" classifier: setuptools>=77 implements PEP 639 and refuses to
+    # build when one is combined with the SPDX expression above.
+    "Natural Language :: English",
+    "Natural Language :: Portuguese (Brazilian)",
+    "Operating System :: OS Independent",
+    "Programming Language :: JavaScript",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+]
+dependencies = [
+    # setup.py declared no dependencies at all, while every module in the package
+    # imports django at module level -- so a clean install raised ImportError during
+    # django.setup().
+    #
+    # Upper bound on purpose: 5.2 is the highest release the suite runs against and the
+    # highest the classifiers claim.
+    "django>=4.2,<6.0",
+    # Nothing else belongs here. The package is ~400 lines and imports only stdlib,
+    # django and xadmin -- and xadmin is deliberately absent, see below.
+    #
+    # xadmin is NOT listed: the xadmin this plugin builds on is the fork installed from
+    # git by publiqueproject (dist name "xadmin", 3.6.25); the "xadmin" on PyPI is an
+    # unrelated project abandoned at 0.6.1. Declaring it would make a clean
+    # `pip install` resolve to that dead package or fail outright, so the requirement is
+    # documented in the README instead and enforced where it is real: the test suite,
+    # which imports the fork.
+]
+
+[project.optional-dependencies]
+test = [
+    "coverage>=7.0",
+    # test_packaging.py reads pyproject.toml; tomllib is only stdlib from 3.11 on.
+    "tomli>=2.0; python_version < '3.11'",
+]
+
+[project.urls]
+Homepage = "https://github.com/alessandrohc/xadmin-favorite-menu"
+Source = "https://github.com/alessandrohc/xadmin-favorite-menu"
+
+[tool.setuptools]
+# The templates, the CSS, the two scripts and the compiled catalogues live inside the
+# package and are selected by MANIFEST.in. Stated explicitly instead of relying on the
+# default so the wheel contents do not hinge on a setuptools version.
+include-package-data = true
+
+[tool.setuptools.packages.find]
+# The trailing "*" is what declares xplugin_favorite_menu.templatetags as a package.
+# setup.py listed only the top-level one, so those modules reached the wheel as package
+# *data*, swept in by a MANIFEST.in recursive-include -- which made {% load menus %}
+# work by accident rather than by declaration.
+include = ["xplugin_favorite_menu*"]
+namespaces = false
+
+[tool.coverage.run]
+source = ["xplugin_favorite_menu"]
+branch = true
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+]
